@@ -1,0 +1,118 @@
+# Proof notes: is R(K_{2,8}, K_{2,5}) equal to 22 or 23?
+
+Status: **open**. These notes prove facts about any 22-point colouring. They do not prove that none exists.
+
+## Setup
+
+Colour the lines between 22 points red or blue. Call it valid if
+
+- every pair of points has at most 7 common red neighbours, and
+- every pair of points has at most 4 common blue neighbours.
+
+A valid colouring exists exactly when R(K_{2,8}, K_{2,5}) = 23.
+
+Let point u have r_u = 12 + x_u red lines. Call x_u its offset. For two points u and v, let c_uv be their
+number of common red neighbours. Counting the other 20 points gives
+
+    common blue = 20 - r_u - r_v + 2*[uv is red] + c_uv
+
+so "at most 4 common blue" is the same as c_uv <= x_u + x_v + 8 - 2*[uv is red].
+
+## Fact 1: the slack rule
+
+Define the slack of a pair as
+
+    g_uv = 6 + x_u + x_v - c_uv    if uv is red
+    g_uv = 7 - c_uv                if uv is blue
+
+**Claim.** For every point u, the sum of g_uv over the other 21 points is exactly 3 + x_u^2.
+
+Proof. The sum of c_uv over v counts red paths of length 2 from u, so it is the sum over red neighbours w
+of (r_w - 1), which is the sum of (11 + x_w). The caps add up to the sum over red neighbours of
+(6 + x_u + x_w), plus 7(21 - r_u). Subtracting, the x_w terms cancel, leaving
+
+    r_u (x_u - 5) + 7(21 - r_u) = 147 + r_u (x_u - 12) = 147 + (x_u + 12)(x_u - 12) = 3 + x_u^2.
+
+**Claim.** The colouring is valid exactly when
+
+    g_uv >= max(0, x_u + x_v - 1)     for red pairs
+    g_uv >= max(0, -1 - x_u - x_v)    for blue pairs.
+
+This follows by comparing each cap with min(7, x_u + x_v + 8 - 2*[uv is red]).
+
+So the right-hand sides at each point can add up to at most 3 + x_u^2. For a point with exactly 12 red lines,
+the whole budget is 3. Both claims were also checked by computer on 2,000 random colourings.
+
+## Fact 2: a matrix form
+
+Let A be the red adjacency matrix, X the diagonal matrix of offsets, and M = A - X. Every row of M adds up to 12, and
+
+    M^2 + M = 7J + 2I + L
+
+where L is the Laplacian of the multigraph whose edge weights are the slacks g_uv. Because L has no negative
+eigenvalues, every eigenvalue t of M other than the 12 satisfies t^2 + t >= 2, so t >= 1 or t <= -2.
+This has not been used yet. It is the most promising unused tool.
+
+## Fact 3: offsets are limited
+
+Let a be the largest offset and -b the smallest.
+
+- The point with offset a has 12 + a red neighbours, and Fact 1 forces their offsets to add up to at most 15 - 11a.
+- The point with offset -b has 9 + b blue neighbours, and Fact 1 forces their offsets to add up to at least 8b - 12.
+
+Sort the offsets. The top 9 + b and bottom 12 + a overlap in a + b - 1 places. Combining the two bounds gives
+
+    a^2 + a + b^2 - 5b <= 27
+
+so a <= 5 and b <= 8.
+
+A program (`enum.cpp`) then listed all 703,481,451 multisets of offsets in that range. For each point it tested the
+cheapest possible choice of red neighbours against Fact 1. 15,755 multisets passed.
+
+A second program (`ilp3.py`) required the numbers of red lines between groups of equal offset to match from both
+sides. **359 multisets passed, all with offsets from -2 to 2.** An earlier run limited to offsets from -3 to 3
+also ended with 359.
+
+**So in any valid 22-point colouring, every point has between 10 and 14 red lines.**
+
+This step relies on computer checks, and the second program uses a floating-point integer solver (HiGHS), so a
+publishable version should repeat it with exact arithmetic.
+
+## Fact 4: when every point has exactly 12 red lines
+
+Write N for the graph whose edge weights are the slacks. Here every point of N has degree 3, and
+
+    (2A + I)^2 = 28J + 21I - 4N.
+
+- **Finite list.** det(21I - 4N) = 9 det(2A + I)^2 / 625, so it must be a perfect square. N is a loopless cubic
+  multigraph on 22 points: 61,133,757 connected ones according to OEIS A000421, plus the disconnected ones.
+- **Parity.** The number of red lines among a point's 12 red neighbours is half the sum of (6 - N_uv), and must be whole.
+  So the slack on a point's red lines is 0 or 2, and on its blue lines 1 or 3. The red slack forms closed loops.
+- **Triangles.** trace(A^3) = 1584 - trace(AN), and trace(A^3) is 6 times the number of red triangles, so the number of
+  points on those loops is a multiple of 3.
+
+`gen.cpp`, `filt.cpp` and `disc.cpp` list every N that passes the square test. `build.py` then asks a SAT solver
+whether a red graph with exactly those slacks exists. The workflow `regular22` runs all of it. Result: pending.
+
+This covers one of the 359 patterns.
+
+## Fact 5: symmetric cases
+
+A SAT solver found no valid colouring with a symmetry of order p in these cases:
+
+| p | fixed points |
+|---|---|
+| 11 | 0 |
+| 7 | 1, 8 |
+| 5 | 2, 7 |
+| 3 | 4 |
+
+Undecided: order 3 with 1 fixed point (timed out after about 260 s). Order 2 timed out with 0 and 2 fixed points in
+an older encoding. Other cases have not been tried. No proof certificates were saved.
+
+## What is still missing
+
+1. A contradiction, or an example, for the 359 remaining patterns. The simplest is x = 0 everywhere: a graph where
+   every point has 12 red lines and total slack 3.
+2. Use of the eigenvalue condition in Fact 2.
+3. A literature check just before claiming anything.

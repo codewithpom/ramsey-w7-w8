@@ -109,6 +109,10 @@ An empty last field means the whole case is finished.
 | `LOG.md` | what was tried and when, including failures |
 | `CLAUDE.md` | working notes for continuing with Claude Code |
 
+## A second problem
+
+[`k28-k25/`](k28-k25/NOTES.md) holds notes and code for another open case: is R(K_{2,8}, K_{2,5}) equal to 22 or 23?
+
 ## Credits
 
 Built by [codewithpom](https://github.com/codewithpom) with Claude, Anthropic's AI model, which wrote the code

@@ -1,0 +1,49 @@
+name: regular22
+run-name: "R(K_2,8 , K_2,5): every point with 12 red lines"
+on: workflow_dispatch
+permissions: {contents: read}
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: {shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}
+    defaults: {run: {working-directory: k28-k25, shell: bash}}
+    env: {S: "${{ matrix.shard }}"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq nauty libnauty-dev
+          pip install -r ../requirements.txt
+          for x in gen filt disc; do g++ -O3 -march=native $x.cpp -o $x -lnauty; done
+      - run: |
+          set -eo pipefail
+          ./gen 22 "$S" 20 2> gen.log & A=$!
+          (nauty-geng -c -d3 -D3 22 33:33 "$S/20" 2> geng.log | ./filt > pass_simple.txt 2> filt.log) & B=$!
+          wait $A; wait $B
+          ./disc 60 20 22 > disc22.txt 2> disc.log
+          { cat gen.log geng.log filt.log; tail -1 disc.log; python try_all.py pass_multi.txt pass_simple.txt; python disc_build.py "$S/20"; } | tee "report_$S.txt"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: regular22-${{ matrix.shard }}
+          if-no-files-found: ignore
+          path: |
+            k28-k25/report_*.txt
+            k28-k25/pass_*.txt
+            k28-k25/FOUND_22.txt
+  check:
+    needs: part
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {path: parts}
+      - shell: bash
+        run: |
+          set -o pipefail
+          python3 k28-k25/summary.py | tee -a "$GITHUB_STEP_SUMMARY"
