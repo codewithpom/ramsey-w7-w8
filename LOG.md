@@ -26,3 +26,8 @@ explicit "impossible" answer. No wrong result was seen, but progress from that t
 
 **Started:** order 2, 4 fixed points, on GitHub Actions
 ([run](https://github.com/codewithpom/ramsey-w7-w8/actions/runs/52536312230)). Result pending.
+
+**Result: order 2, 4 fixed points is ruled out.** All 6,918 cases came back impossible after 1 h 14 min on 20 jobs.
+No proof certificates were saved, and this case has not been repeated with a second solver.
+
+**Started:** order 2, 6 fixed points, on GitHub Actions. Result pending.

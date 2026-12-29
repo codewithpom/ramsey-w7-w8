@@ -80,7 +80,8 @@ For 20 points, by the order p of the assumed symmetry:
 | 5 | 15 | open |
 | 3 | 2, 5, 8, 11 | no colouring |
 | 3 | 14, 17 | open |
-| 2 | 0 to 18 (even) | open, main target now |
+| 2 | 4 | no colouring |
+| 2 | 0, 2, 6 to 18 (even) | open, main target now |
 
 
 Files in `results/` record progress: block types, one fixed line, then extra decisions.
