@@ -28,18 +28,15 @@ jobs:
       MINUTES: ${{ inputs.minutes }}
       SHARD: ${{ matrix.shard }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {ref: "${{ github.ref_name }}"}      # newest commit, so later rounds see saved progress
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt && g++ -O3 -march=native -shared -fPIC find.cpp -o find.so
       - run: python check.py witness19.txt
       - name: Search
-        run: |
-          code=0
-          timeout -s INT -k 120 "${MINUTES}m" python hunt.py "$P" "$FIXED" --workers 4 --shard "$SHARD/20" || code=$?
-          [ $code -eq 0 ] || [ $code -eq 124 ]
-      - uses: actions/upload-artifact@v4
+        run: python hunt.py "$P" "$FIXED" --workers 4 --shard "$SHARD/20" --minutes "$MINUTES"
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: part-${{ matrix.shard }}
@@ -63,12 +60,12 @@ jobs:
       BRANCH: ${{ github.ref_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {ref: "${{ github.ref_name }}"}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: {path: parts}
       - name: Merge, commit and continue if needed
         run: |

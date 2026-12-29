@@ -1,12 +1,12 @@
 """Search for a red/blue colouring of K_n with no red W7 and no blue W8,
 assuming the colouring has a symmetry of prime order P.
 
-usage: python hunt.py P FIXED_POINTS [--workers 4] [--n 20] [--shard 0/1] [--split auto]
+usage: python hunt.py P FIXED_POINTS [--workers 4] [--n 20] [--shard 0/1] [--split auto] [--minutes 0]
 
 Finished pieces are saved as they complete, so the same command resumes after Ctrl+C,
 a crash or a timeout. See README.md for how it works.
 """
-import argparse, ctypes, itertools as it, multiprocessing as mp, os, random, sys, time
+import argparse, ctypes, itertools as it, multiprocessing as mp, os, random, signal, sys, time
 from collections import Counter
 from pysat.solvers import Solver
 
@@ -135,7 +135,10 @@ class Search:
     def solve(s, cube, extra=()):
         """A valid colouring, or None if this case is impossible."""
         a = s.assume(cube) + list(extra); n = s.n
-        while s.s.solve(assumptions=a):
+        while True:
+            status = s.s.solve(assumptions=a)
+            if status is False: return None         # proved impossible
+            if status is not True: raise RuntimeError('solver stopped without an answer')   # never count this as done
             val = [0] * (s.k + 1)
             for l in s.s.get_model():
                 if 0 < l <= s.k: val[l] = 1
@@ -143,7 +146,6 @@ class Search:
             W = wheels(n, A, s.rnd)
             if not W: return A
             for w in W: s.add(*w)
-        return None
 
 def cubes(n, f, p=3):
     """Top-level cases, listing only one of each set of equivalent cases."""
@@ -189,22 +191,22 @@ def results_file(n, p, f): return os.path.join(HERE, 'results', f'n{n}_p{p}_f{f}
 PRELOAD = 60000
 
 def worker(n, f, p, d, seed, done, q, r):
-    try:
-        S = Search(n, f, seed, p, PRELOAD)
-        while True:
-            job = q.get()
-            if job is None: return
-            c, idx = job; v = S.split_vars(c, d)
-            lits = tuple(x if idx >> (len(v)-1-i) & 1 else -x for i, x in enumerate(v))
-            if idx >= 1 << len(v) or covered(done, ckey(c), lits): r.put((None, None, 0)); continue
-            t = time.time(); A = S.solve(c, lits); r.put(((ckey(c), lits), A, time.time() - t))
-    except KeyboardInterrupt: pass
+    signal.signal(signal.SIGINT, signal.SIG_IGN)    # only the main process reacts to Ctrl+C; it then ends the workers
+    S = Search(n, f, seed, p, PRELOAD)
+    while True:
+        job = q.get()
+        if job is None: return
+        c, idx = job; v = S.split_vars(c, d)
+        lits = tuple(x if idx >> (len(v)-1-i) & 1 else -x for i, x in enumerate(v))
+        if idx >= 1 << len(v) or covered(done, ckey(c), lits): r.put((None, None, 0)); continue
+        t = time.time(); A = S.solve(c, lits); r.put(((ckey(c), lits), A, time.time() - t))
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('p', type=int); a.add_argument('f', type=int)
     a.add_argument('--workers', type=int, default=os.cpu_count() or 1); a.add_argument('--n', type=int, default=20)
     a.add_argument('--shard', default='0/1'); a.add_argument('--split', default='auto')
+    a.add_argument('--minutes', type=float, default=0, help='stop cleanly after this long (0 = no limit)')
     o = a.parse_args(); n, p, f = o.n, o.p, o.f; sh, tot = map(int, o.shard.split('/'))
     if p < 2 or any(p % x == 0 for x in range(2, p)): sys.exit('P must be prime')
     if not 0 <= f < n or (n - f) % p: sys.exit('n - FIXED_POINTS must be a positive multiple of P')
@@ -228,9 +230,10 @@ def main():
     try:
         with open(log, 'a') as out:
             while k < len(jobs):
-                try: key, A, dt = r.get(timeout=30)
+                if o.minutes and time.time() - t0 > 60 * o.minutes: raise KeyboardInterrupt
+                try: key, A, dt = r.get(timeout=5)
                 except Exception:
-                    if not any(z.is_alive() for z in P): sys.exit('workers stopped unexpectedly')
+                    if any(z.exitcode not in (None, 0) for z in P): sys.exit('a worker stopped unexpectedly')
                     key = A = None; dt = -1
                 if dt >= 0: k += 1
                 if A:
