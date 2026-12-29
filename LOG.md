@@ -37,3 +37,6 @@ No proof certificates were saved, and this case has not been repeated with a sec
 - First version: 25 random pairs, 24 impossible, 1 timeout, slowest finished 145 s. With interchangeable points ordered: all 25 impossible, slowest 0.4 s.
 - Red 7 (345 pairs) and red 11 (359 pairs): all impossible. The other 205108 pairs are queued on GitHub. **Not a proof until they finish and are checked.**
 - All ten neighbourhood lists recounted by separate code (geng, chk2.cpp, ext2.py): same counts.
+- **First full gluing run: 205812 of 205812 pairs impossible**, no timeouts, slowest 188 s (run 52570644823, 22 minutes, results in gluing/results/). Points to R(W7,W8) = 20.
+- Wrote second.py from scratch (Glucose 4, own wheel finder, other ordering). It rebuilds the 19-point colouring from all 19 points; first 258 pairs impossible. Full run started. No claim of "solved" before it agrees.
+- Cancelled the order 2, 6 fixed points search: the gluing covers it. Finished cases were saved.
