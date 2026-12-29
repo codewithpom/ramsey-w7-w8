@@ -1,0 +1,99 @@
+name: hunt
+run-name: "order ${{ inputs.p }}, ${{ inputs.fixed }} fixed points, ${{ inputs.rounds }} round(s) left"
+on:
+  workflow_dispatch:
+    inputs:
+      p: {description: "Symmetry order (prime)", default: "2", required: true}
+      fixed: {description: "Fixed points", default: "4", required: true}
+      rounds: {description: "If unfinished, continue automatically, up to this many rounds in total (1-5)", default: "3", required: true}
+      minutes: {description: "Search minutes per round (max 330)", default: "330", required: true}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hunt-${{ inputs.p }}-${{ inputs.fixed }}
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    env:
+      P: ${{ inputs.p }}
+      FIXED: ${{ inputs.fixed }}
+      MINUTES: ${{ inputs.minutes }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref_name }}"}      # newest commit, so later rounds see saved progress
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt && g++ -O3 -march=native -shared -fPIC find.cpp -o find.so
+      - run: python check.py witness19.txt
+      - name: Search
+        run: |
+          code=0
+          timeout -s INT -k 120 "${MINUTES}m" python hunt.py "$P" "$FIXED" --workers 4 --shard "$SHARD/20" || code=$?
+          [ $code -eq 0 ] || [ $code -eq 124 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: part-${{ matrix.shard }}
+          if-no-files-found: ignore
+          path: |
+            done_*.txt
+            FOUND_*.txt
+
+  save:
+    needs: search
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write     # commit progress to results/
+      actions: write      # start the next round
+    env:
+      P: ${{ inputs.p }}
+      FIXED: ${{ inputs.fixed }}
+      ROUNDS: ${{ inputs.rounds }}
+      MINUTES: ${{ inputs.minutes }}
+      BRANCH: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref_name }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with: {path: parts}
+      - name: Merge, commit and continue if needed
+        run: |
+          state=0
+          python merge.py 20 "$P" "$FIXED" $(find parts -name 'done_*.txt') > summary.txt || state=$?
+          cat summary.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$state" -eq 0 ] || [ "$state" -eq 3 ] || exit 1
+          found=$(find parts -name 'FOUND_n20.txt' | head -1)
+          if [ -n "$found" ]; then
+            python check.py "$found" | tee -a "$GITHUB_STEP_SUMMARY"
+            cp "$found" results/FOUND_n20.txt
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          if ! git diff --cached --quiet; then
+            git commit -m "Progress: order $P, $FIXED fixed points"
+            pushed=no
+            for i in 1 2 3 4 5; do
+              if git pull --rebase origin "$BRANCH" && git push origin "HEAD:$BRANCH"; then pushed=yes; break; fi
+              sleep 10
+            done
+            [ "$pushed" = yes ]
+          fi
+          case "$ROUNDS" in [2-5]) ;; *) exit 0 ;; esac
+          if [ "$state" -eq 3 ] && [ -z "$found" ]; then
+            gh workflow run hunt.yml --ref "$BRANCH" -f p="$P" -f fixed="$FIXED" -f minutes="$MINUTES" -f rounds="$((ROUNDS - 1))"
+          fi
