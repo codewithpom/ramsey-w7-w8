@@ -40,3 +40,4 @@ No proof certificates were saved, and this case has not been repeated with a sec
 - **First full gluing run: 205812 of 205812 pairs impossible**, no timeouts, slowest 188 s (run 52570644823, 22 minutes, results in gluing/results/). Points to R(W7,W8) = 20.
 - Wrote second.py from scratch (Glucose 4, own wheel finder, other ordering). It rebuilds the 19-point colouring from all 19 points; first 258 pairs impossible. Full run started. No claim of "solved" before it agrees.
 - Cancelled the order 2, 6 fixed points search: the gluing covers it. Finished cases were saved.
+- R(K_{2,8}, K_{2,5}) on 22 points: **no colouring has exactly 12 red lines at every point** (run 52561099318, 20/20 shards). 7319447 simple connected cubic graphs (the known total) and the connected multigraphs were tested; 33 graphs passed the square test and none gives a colouring; 234 disconnected ones, none. Other degree patterns stay open.

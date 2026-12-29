@@ -116,3 +116,6 @@ an older encoding. Other cases have not been tried. No proof certificates were s
    every point has 12 red lines and total slack 3.
 2. Use of the eigenvalue condition in Fact 2.
 3. A literature check just before claiming anything.
+
+## Regular case finished (29 December 2026)
+Run 52561099318, all 20 shards: no 22-point colouring has exactly 12 red lines at every point. 33 connected and 234 disconnected graphs reached the last step and none gives a colouring. The non-regular degree patterns are still open.
