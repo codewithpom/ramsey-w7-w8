@@ -105,6 +105,8 @@ An empty last field means the whole case is finished.
 | `check.py` | independent brute-force checker, shares no code with the search |
 | `verify.py` | cross-check with other solvers |
 | `merge.py` | joins progress files into `results/` |
+| `LOG.md` | what was tried and when, including failures |
+| `CLAUDE.md` | working notes for continuing with Claude Code |
 
 ## Credits
 

@@ -1,0 +1,28 @@
+# Research log
+
+Newest entry last. Failed attempts and bugs are included on purpose.
+
+## 29 December 2026
+
+**Target chosen.** R(W7, W8) had just been narrowed to 20 or 21, and 20 points is small enough for a SAT solver.
+
+**First search.** Assumed a symmetry of prime order and added wheel rules only when broken.
+- 19 points, order 3, 1 fixed point: found a valid colouring in about 5 seconds. Matches the known bound.
+- 20 points: no colouring with symmetry of order 11, 13, 17 or 19, none with order 7, and none with
+  order 5 and 0, 5 or 10 fixed points. Order 3 and order 2 timed out.
+- Plain simulated annealing found nothing at 20 points. It also failed at 19, where a colouring exists,
+  so that says nothing.
+
+**Skipping mirror-image cases.** The order 3, 2 fixed points case went from a 7-minute timeout to seconds.
+That looked too good, so it was repeated with different symmetry breaking and three more solvers. All agreed.
+Order 3 with 5, 8 and 11 fixed points was then ruled out as well.
+
+**Stronger starting rules.** Feeding short rules to the solver first cut a benchmark from 134 s to 88 s.
+Profiling hard cases showed about 99% of the time inside the SAT solver.
+
+**Bug: interrupted solves.** The first GitHub Actions test failed because the stop signal hit the solvers
+mid-solve. The code relied on the solver raising an error in that situation. It now accepts only an
+explicit "impossible" answer. No wrong result was seen, but progress from that test was thrown away.
+
+**Started:** order 2, 4 fixed points, on GitHub Actions
+([run](https://github.com/codewithpom/ramsey-w7-w8/actions/runs/52536312230)). Result pending.
