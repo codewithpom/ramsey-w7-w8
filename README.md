@@ -3,7 +3,11 @@
 A small open problem in Ramsey theory, attacked in public with a SAT solver.
 The code is short and commented so you can learn from it, check it, or beat it.
 
-**Status: open.** Nothing here proves the answer yet. See [Results](#results).
+**Status (29 December 2026): computer proof that R(W7, W8) = 20, waiting for outside review.**
+No colouring of the lines between 20 points avoids both a red W7 and a blue W8. No symmetry is assumed.
+Two separately written programs with different SAT solvers each ruled out all 205812 cases. The argument, code, checks and results are in
+[`gluing/`](gluing/README.md). Both programs and the argument were written by Claude (an AI), and nobody outside this project has checked them yet.
+The symmetric searches below came first and are kept as a record; the gluing result covers them.
 
 ## The problem
 
@@ -77,11 +81,11 @@ For 20 points, by the order p of the assumed symmetry:
 | 7 | 6 | no colouring |
 | 7 | 13 | no colouring in an earlier version of the code; not yet repeated with this one |
 | 5 | 0, 5, 10 | no colouring |
-| 5 | 15 | open |
+| 5 | 15 | covered by the gluing result |
 | 3 | 2, 5, 8, 11 | no colouring |
-| 3 | 14, 17 | open |
+| 3 | 14, 17 | covered by the gluing result |
 | 2 | 4 | no colouring |
-| 2 | 0, 2, 6 to 18 (even) | open, main target now |
+| 2 | 0, 2, 6 to 18 (even) | covered by the gluing result |
 
 
 Files in `results/` record progress: block types, one fixed line, then extra decisions.
