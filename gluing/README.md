@@ -14,5 +14,6 @@ and t(v) = red lines among its red neighbours + blue lines among its blue neighb
 4. For each pair only the r*b lines between the two sides are unknown. `glue.py` asks a SAT solver; it adds broken wheels as it meets them,
    and orders interchangeable points. Only an explicit False counts as impossible.
 
-Checks: `control.py` rebuilds the 19-point colouring from each of its 19 points. `chk.py` recounts lists with geng and separate code
-(done for red 7, 8, 9 and blue 8, 9). Still to do: recount red 10, 11 and blue 10, 11, 12; repeat the gluing with another solver and no ordering trick.
+Checks: `control.py` rebuilds the 19-point colouring from each of its 19 points. Every list used here was recounted by separate code and the counts agree:
+`chk.py`/`chk2.cpp` from geng for red 7-10 and blue 8-10; `ext2.py` (starting from geng's 10-point graphs) for red 11 and blue 11, 12.
+Still to do: finish all pairs; repeat the gluing with another solver; have it reviewed by someone outside this project.
