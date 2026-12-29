@@ -1,0 +1,18 @@
+# Gluing: an attempt that covers colourings with no symmetry
+**Status: running. Nothing is claimed until `total.py` says every pair is impossible and a second check agrees.**
+
+Suppose 20 points are coloured with no red W7 and no blue W8. At a point v let r and b = 19 - r be its red and blue degrees,
+and t(v) = red lines among its red neighbours + blue lines among its blue neighbours (one-colour triangles at v).
+
+1. The number of one-colour triangles is T = C(20,3) - (1/2) sum r*b, and sum t(v) = 3T. So the average of t(v) - (171 - 1.5 r b) is 0,
+   and **some point has t(v) >= 171 - 1.5 r b**.
+2. Its red neighbours contain no red 6-ring and no blue W8; its blue neighbours contain no blue 7-ring and no red W7.
+   Most lines without a 6-ring: 11, 13, 16, 20, 21, 23, 26 on 6..12 points. Without a 7-ring: 15, 16, 18, 21, 25, 30, 36, 42, 49 on 6..14 points
+   (`dense.cpp`; beyond that ex(n) <= floor(n ex(n-1)/(n-2))). So that point has r = 7, 8, 9, 10 or 11.
+3. All possible neighbourhood graphs are in `lists/` (`dense.cpp` then `filt.py`). The numbers of pairs with enough lines are
+   345, 24921, 133177, 47010, 359: total 205812 (`pairs.py`).
+4. For each pair only the r*b lines between the two sides are unknown. `glue.py` asks a SAT solver; it adds broken wheels as it meets them,
+   and orders interchangeable points. Only an explicit False counts as impossible.
+
+Checks: `control.py` rebuilds the 19-point colouring from each of its 19 points. `chk.py` recounts lists with geng and separate code
+(done for red 7, 8, 9 and blue 8, 9). Still to do: recount red 10, 11 and blue 10, 11, 12; repeat the gluing with another solver and no ordering trick.

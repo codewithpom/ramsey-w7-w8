@@ -31,3 +31,8 @@ explicit "impossible" answer. No wrong result was seen, but progress from that t
 No proof certificates were saved, and this case has not been repeated with a second solver.
 
 **Started:** order 2, 6 fixed points, on GitHub Actions. Result pending.
+
+## 29 December 2026: gluing neighbourhoods (no symmetry assumed)
+- Counting one-colour triangles shows some point has a crowded neighbourhood with 7 to 11 red lines. That leaves 205812 pairs of neighbourhoods. See gluing/README.md.
+- First version: 25 random pairs, 24 impossible, 1 timeout, slowest finished 145 s. With interchangeable points ordered: all 25 impossible, slowest 0.4 s.
+- Red 7 (345 pairs) and red 11 (359 pairs): all impossible. The other 205108 pairs are queued on GitHub. **Not a proof until they finish and are checked.**
