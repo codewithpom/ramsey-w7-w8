@@ -17,10 +17,11 @@ def offsets(K):
     for x in it.product(*O):
         if sum(3-a-b for a,b in zip(d,x))<=3 and x.count(1)<=7 and x.count(-2)<=1: S.add(max(tuple(x[p[i]] for i in range(9)) for p in A))
     return sorted(S)
-def split(K,lim,name='glucose4'):
+def split(K,lim,name='glucose4',end=float('inf')):
     cl,top,V,(P,N,Z)=build(K);res=[]
     s=Solver(name,bootstrap_with=cl)
     for x in offsets(K):
+        if time.time()>end: res.append((x,None,0));continue
         a=[]
         for u,v in enumerate(x,13): a+=[P[u] if v==1 else -P[u],N[u] if v<0 else -N[u],Z[u] if v==-2 else -Z[u]]
         t=time.time();tm=Timer(lim,lambda:s.interrupt());tm.start();r=s.solve_limited(assumptions=a,expect_interrupt=True);tm.cancel();s.clear_interrupt();res.append((x,r,round(time.time()-t,1)))
