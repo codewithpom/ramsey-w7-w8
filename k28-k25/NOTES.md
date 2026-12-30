@@ -1,6 +1,7 @@
 # Proof notes: is R(K_{2,8}, K_{2,5}) equal to 22 or 23?
 
-Status: **open**. These notes prove facts about any 22-point colouring. They do not prove that none exists.
+Status (30 December 2026): **one full pass finds no 22-point colouring, which points to 22.** Proof certificates are running (`certs/`), and nobody outside
+this project has reviewed it, so it is not claimed as proved yet. The sections below are in the order the work was done.
 
 ## Setup
 
@@ -139,3 +140,5 @@ Run 52561099318, all 20 shards: no 22-point colouring has exactly 12 red lines a
   Then every such point is of the second kind; `lastcount.py` leaves 4 of the 52 patterns, and all four are impossible (at most 256 s; the last with CaDiCaL 1.5.3).
   `last22_test.py` compares the extra rules with a direct check on random colourings.
 - **So one full pass finds no 22-point colouring, which points to R(K_{2,8}, K_{2,5}) = 22.** Not yet a claim: no second full pass, no proof certificates, no review.
+- **Referee pass (AI, same project), 30 December 2026: no error found.** Own enumeration, pattern tests and case list agree (15755, 359, 52; 13277 graphs, 786925 cases). Own encoding with CaDiCaL 1.9.5:
+  2116 of 2116 random cases impossible, and the whole last step impossible (at most 27 s per part). With the blue limit loosened to 5 the formula accepted 390 of 390 views of real colourings and found 59 of 59 unaided.

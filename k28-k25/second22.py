@@ -1,4 +1,4 @@
-"""Second check for the 22-point problem, written separately from nbs.py/nbt.py/cube.py. Other solver (CaDiCaL 1.9.5), sequential counters, no slack rule,
+"""Second check for the 22-point problem, written separately from nbs.py/nbt.py/cube.py. Other solver (Glucose 4.2 in the full run, CaDiCaL 1.9.5 in the control), sequential counters, no slack rule,
 own list of neighbourhoods, own offset cases, other point order and other ordering of interchangeable points.
 Point 21 has 12 red lines; its blue neighbours are 0..8 with known blue graph K, its red neighbours are 9..20. Variable true = blue.
 python second22.py control | sample SEED COUNT SECONDS"""
