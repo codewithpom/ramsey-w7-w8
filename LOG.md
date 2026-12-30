@@ -49,3 +49,4 @@ No proof certificates were saved, and this case has not been repeated with a sec
 - Wheels: a separate referee pass (AI, same project) found no error; it regenerated all ten lists, wrote a third gluing check for samples and tested the pipeline on smaller cases with known answers. 22 points: pattern steps rechecked with exact integers, same 359 and 52.
 - **Proof certificates: all 205812 pairs verified** by cake_lpr after an independent rebuild of every clause (run 52659755297, 32 minutes, 54 GB of proofs checked and deleted, hashes in gluing/certs/records/).
 - 22 points: full sweep of the 13316 neighbourhoods started (run 52664434117). It will probably need more than one run.
+- 22 points: second, separately written checker added; much faster, so the full run switches to it (workflow second22). The slower sweep was stopped and its partial results kept.

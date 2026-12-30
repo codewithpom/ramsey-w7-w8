@@ -1,0 +1,30 @@
+name: second22
+on: workflow_dispatch
+jobs:
+  second:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: {fail-fast: false, matrix: {s: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install python-sat==1.9.dev28 && sudo apt-get update -q && sudo apt-get install -yq nauty
+      - run: |
+          mkdir -p bin; command -v nauty-geng || { for t in geng labelg; do ln -s "$(command -v $t)" bin/nauty-$t; done; echo "$PWD/bin" >> "$GITHUB_PATH"; }
+      - run: cd k28-k25 && python second22.py control && python run22.py ${{ matrix.s }} 20 second${{ matrix.s }}.json 1200 290
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'second${{ matrix.s }}', path: 'k28-k25/second*.json'}
+  total:
+    needs: second
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install python-sat==1.9.dev28 && sudo apt-get update -q && sudo apt-get install -yq nauty
+      - run: command -v nauty-geng || sudo ln -s "$(command -v geng)" /usr/local/bin/nauty-geng
+      - uses: actions/download-artifact@v4
+        with: {path: parts, merge-multiple: true}
+      - run: cd k28-k25 && python run22.py total ../parts/*.json

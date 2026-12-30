@@ -129,3 +129,6 @@ Run 52561099318, all 20 shards: no 22-point colouring has exactly 12 red lines a
 - Control: a colouring with one bad pair is accepted from all 20 usable points when that limit is loosened by 1, and rejected at the real limit.
 - First 7 random K: all 7 impossible, from 0.2 s to about 140 s each. The other K are untested.
 - `cube.py` splits a K by the offsets of its points. Two K that had run out of time at 120 s are then fully impossible in about 4 minutes each. `cover.py` checks the lists against a colouring with one bad pair.
+- **Second checker** (`second22.py`, `run22.py`): written separately, Glucose 4.2, sequential counters, no slack rule, own list and offset cases. It is much faster than `nbt.py`: K that had
+  parts left after 280 s finish in 5 to 77 s. Its list has 13277 K; the other 39 have no allowed offsets. Controls: from all 20 usable points the one-bad-pair colouring is accepted when loosened and
+  rejected otherwise, and with the limit loosened by 1 it finds a full colouring from K and the offsets alone in about a second (6 of 6).
