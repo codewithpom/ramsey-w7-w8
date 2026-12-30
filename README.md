@@ -115,7 +115,8 @@ An empty last field means the whole case is finished.
 
 ## A second problem
 
-[`k28-k25/`](k28-k25/NOTES.md) holds notes and code for another open case: is R(K_{2,8}, K_{2,5}) equal to 22 or 23?
+[`k28-k25/`](k28-k25/NOTES.md) holds a second result: a computer proof that R(K_{2,8}, K_{2,5}) = 22 (the survey lists 22 to 23). Every case has a proof accepted by a
+formally verified checker. It is also waiting for outside review.
 
 ## Credits
 
