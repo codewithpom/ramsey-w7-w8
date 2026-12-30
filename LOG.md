@@ -50,3 +50,4 @@ No proof certificates were saved, and this case has not been repeated with a sec
 - **Proof certificates: all 205812 pairs verified** by cake_lpr after an independent rebuild of every clause (run 52659755297, 32 minutes, 54 GB of proofs checked and deleted, hashes in gluing/certs/records/).
 - 22 points: full sweep of the 13316 neighbourhoods started (run 52664434117). It will probably need more than one run.
 - 22 points: second, separately written checker added; much faster, so the full run switches to it (workflow second22). The slower sweep was stopped and its partial results kept.
+- **22 points: first full pass complete, nothing found.** 13275 of 13277 neighbourhoods by run 52670683527, the last two by last22.py. Points to R(K_{2,8},K_{2,5}) = 22. Needs proof certificates, a second check of every step and a literature search before any claim.

@@ -40,7 +40,8 @@ def orbit_reps(E,X):
         if x in seen: continue
         R.append(x);seen|={tuple(x[g[u]] for u in range(9)) for g in G}
     return R
-def formula(E,x,loose=0):
+def formula(E,x,loose=0,counts=None,keep=None):
+    """counts = (ones, minus ones, minus twos) among the 12 red neighbours, if they are fixed"""
     cl=[];top=0
     def var():
         nonlocal top;top+=1;return top
@@ -73,12 +74,15 @@ def formula(E,x,loose=0):
     for u in range(9): equal([b(u,w) for w in range(22) if w!=u],9-x[u])
     for q,u in enumerate(range(9,21)): equal([b(u,w) for w in range(22) if w!=u]+[-low[q],-two[q],hi[q]],11)   # blue degree 9 - x
     limit(hi,7-x.count(1));limit(two,1-x.count(-2));limit(low,10-sum(y<0 for y in x))
+    if keep is not None: keep.update(hi=hi,low=low,two=two)
+    if counts:
+        for L,k in ((hi,counts[0]),(low,counts[1]+counts[2]),(two,counts[2])): equal(L,k)
     for u in range(9,20):                                      # red neighbours of 21 in decreasing order of their lines to 8,7,...,0
         eq=[]
         for w in range(8,-1,-1): p,q=b(w,u),b(w,u+1);t=var();cl+=[eq+[p,-q],eq+[p,q,t],eq+[-p,-q,t]];eq=[-t]
     return cl,B
-def decide(E,x,lim,loose=0,extra=None,name='cadical195'):
-    cl,B=formula(E,x,loose)
+def decide(E,x,lim,loose=0,extra=None,name='cadical195',counts=None):
+    cl,B=formula(E,x,loose,counts)
     if [] in cl: return False
     if extra: cl+=extra(B)
     s=Solver(name,bootstrap_with=cl)

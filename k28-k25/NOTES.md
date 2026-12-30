@@ -132,3 +132,10 @@ Run 52561099318, all 20 shards: no 22-point colouring has exactly 12 red lines a
 - **Second checker** (`second22.py`, `run22.py`): written separately, Glucose 4.2, sequential counters, no slack rule, own list and offset cases. It is much faster than `nbt.py`: K that had
   parts left after 280 s finish in 5 to 77 s. Its list has 13277 K; the other 39 have no allowed offsets. Controls: from all 20 usable points the one-bad-pair colouring is accepted when loosened and
   rejected otherwise, and with the limit loosened by 1 it finds a full colouring from K and the offsets alone in about a second (6 of 6).
+
+## First full pass complete (30 December 2026)
+- Run 52670683527: 13275 of 13277 neighbourhoods impossible in all offset cases (786925 cases, 68 CPU hours); one offset case each was left in the other two (20 minute limit).
+- `last22.py`: in any colouring still possible, every point with 12 red lines has one of those two neighbourhoods. With that rule the first is impossible (227 s, Glucose 4.2).
+  Then every such point is of the second kind; `lastcount.py` leaves 4 of the 52 patterns, and all four are impossible (at most 256 s; the last with CaDiCaL 1.5.3).
+  `last22_test.py` compares the extra rules with a direct check on random colourings.
+- **So one full pass finds no 22-point colouring, which points to R(K_{2,8}, K_{2,5}) = 22.** Not yet a claim: no second full pass, no proof certificates, no review.
