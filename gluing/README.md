@@ -7,7 +7,11 @@ With the 19-point colouring in `../witness19.txt` this gives R(W7, W8) = 20.
 | `glue.py`, `run.py` | CaDiCaL 1.5.3 | 205812 of 205812 | 0 | 52570644823 |
 | `second.py` | Glucose 4 | 205812 of 205812 | 0 | 52575128435 |
 
-Both read the same `lists/`, which were recounted by separate code. No solver proof files (DRAT) are saved yet.
+Both read the same `lists/`, which were recounted by separate code. 
+**Proof certificates (30 December 2026).** For every one of the 205812 pairs, CaDiCaL wrote an LRAT proof and the formally verified checker `cake_lpr` accepted it.
+`certs/verify.py`, which shares no code with the gluing programs, rebuilt every clause from its wheel or twin pair first (GitHub run 52659755297, 54 GB of proofs).
+The proofs were checked and deleted; `certs/records/` keeps the size and SHA-256 of each, and `certs/produce.py` makes any of them again.
+So the solvers need not be trusted. The certificates do not cover the counting argument, the ordering argument or the completeness of `lists/`.
 
 Suppose 20 points are coloured with no red W7 and no blue W8. At a point v let r and b = 19 - r be its red and blue degrees,
 and t(v) = red lines among its red neighbours + blue lines among its blue neighbours (one-colour triangles at v).
@@ -25,4 +29,4 @@ and t(v) = red lines among its red neighbours + blue lines among its blue neighb
 Checks: `control.py` rebuilds the 19-point colouring from each of its 19 points. Every list used here was recounted by separate code and the counts agree:
 `chk.py`/`chk2.cpp` from geng for red 7-10 and blue 8-10; `ext2.py` (starting from geng's 10-point graphs) for red 11 and blue 11, 12.
 `audit.py` tests the counting step on random colourings and looks up the 19-point colouring's neighbourhoods in the lists.
-Still to do: save proof files; have it reviewed by someone outside this project.
+Still to do: have it reviewed by someone outside this project.

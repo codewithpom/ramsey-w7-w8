@@ -47,3 +47,5 @@ No proof certificates were saved, and this case has not been repeated with a sec
 - Wheels: proof certificate pipeline added (gluing/certs, workflow certs.yml). 920 random pairs verified with cake_lpr; full run started.
 - 22 points: 359 offset patterns cut to 52, and the rest reduced to 13316 neighbourhood graphs (k28-k25/NOTES.md). Sweep prepared, not yet run.
 - Wheels: a separate referee pass (AI, same project) found no error; it regenerated all ten lists, wrote a third gluing check for samples and tested the pipeline on smaller cases with known answers. 22 points: pattern steps rechecked with exact integers, same 359 and 52.
+- **Proof certificates: all 205812 pairs verified** by cake_lpr after an independent rebuild of every clause (run 52659755297, 32 minutes, 54 GB of proofs checked and deleted, hashes in gluing/certs/records/).
+- 22 points: full sweep of the 13316 neighbourhoods started (run 52664434117). It will probably need more than one run.

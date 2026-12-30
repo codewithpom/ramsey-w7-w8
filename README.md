@@ -93,8 +93,8 @@ An empty last field means the whole case is finished.
 
 ### What these results do and do not mean
 
-- "No colouring" means the SAT solver reported a contradiction. No machine-checkable proof
-  certificates are saved yet, so treat these as computational evidence, not published theorems.
+- "No colouring" means the SAT solver reported a contradiction. For these symmetric
+  searches no proof certificates were made. The gluing result has them ([`gluing/`](gluing/README.md)).
 - The p = 3, 2 fixed points case was confirmed with different symmetry breaking and three other
   solvers (`verify.py`). The others have not had that check.
 - The p = 7 to 19 rows and the p = 5 rows come from an earlier, simpler version of the search.
