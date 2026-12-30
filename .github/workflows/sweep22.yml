@@ -11,8 +11,8 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install python-sat==1.9.dev28 && sudo apt-get update -q && sudo apt-get install -yq nauty
       - run: |
-          mkdir -p bin; command -v nauty-geng || { ln -s "$(command -v geng)" bin/nauty-geng; echo "$PWD/bin" >> "$GITHUB_PATH"; }
-      - run: cd k28-k25 && python proftest.py && python sweep.py ${{ matrix.s }} 20 sweep${{ matrix.s }}.json 900 300
+          mkdir -p bin; command -v nauty-geng || { for t in geng labelg; do ln -s "$(command -v $t)" bin/nauty-$t; done; echo "$PWD/bin" >> "$GITHUB_PATH"; }
+      - run: cd k28-k25 && python proftest.py && python cover.py && python sweep.py ${{ matrix.s }} 20 sweep${{ matrix.s }}.json 300 290
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: 'sweep${{ matrix.s }}', path: 'k28-k25/sweep*.json'}

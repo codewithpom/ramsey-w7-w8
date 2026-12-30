@@ -123,8 +123,9 @@ Run 52561099318, all 20 shards: no 22-point colouring has exactly 12 red lines a
 ## Fewer patterns, and a neighbourhood method (30 December 2026)
 - `prof.py`: for groups of points with equal offset, the number of red 2-paths between groups must equal the sum of caps minus slack.
   This cuts the 359 patterns to 52 (one is the finished regular case). In all 52 the offsets lie in -2..1, at most 7 are 1, at most 10 are negative, at most one is -2,
-  and some point has offset 0. Identities checked on 400 random colourings (`proftest.py`). Still floating point (HiGHS): needs an exact recheck.
+  and some point has offset 0. Identities checked on 400 random colourings (`proftest.py`). Rechecked with exact integer arithmetic (`exact22.py`, OR-Tools CP-SAT): 15755 -> 359 -> 52, the same patterns.
 - Take a point with 12 red lines. The blue graph K on its 9 blue neighbours has a short list: 13316 graphs (`nbs.py`). `nbt.py` asks a SAT solver, for one K,
   whether the rest can be completed, with all offsets unknown. If every K is impossible, no 22-point colouring exists.
 - Control: a colouring with one bad pair is accepted from all 20 usable points when that limit is loosened by 1, and rejected at the real limit.
 - First 7 random K: all 7 impossible, from 0.2 s to about 140 s each. The other K are untested.
+- `cube.py` splits a K by the offsets of its points. Two K that had run out of time at 120 s are then fully impossible in about 4 minutes each. `cover.py` checks the lists against a colouring with one bad pair.

@@ -46,3 +46,4 @@ No proof certificates were saved, and this case has not been repeated with a sec
 ## 30 December 2026
 - Wheels: proof certificate pipeline added (gluing/certs, workflow certs.yml). 920 random pairs verified with cake_lpr; full run started.
 - 22 points: 359 offset patterns cut to 52, and the rest reduced to 13316 neighbourhood graphs (k28-k25/NOTES.md). Sweep prepared, not yet run.
+- Wheels: a separate referee pass (AI, same project) found no error; it regenerated all ten lists, wrote a third gluing check for samples and tested the pipeline on smaller cases with known answers. 22 points: pattern steps rechecked with exact integers, same 359 and 52.
