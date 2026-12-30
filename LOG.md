@@ -54,3 +54,4 @@ No proof certificates were saved, and this case has not been repeated with a sec
 - 22 points: proof certificate pipeline added (k28-k25/certs, workflow certs22.yml), full run started. An independent recount by the referee helper gives the same 359 and 52 patterns.
 - 22 points: referee helper found no error; its own encoding settles 2116 random cases and the last step.
 - **22 points: all proof certificates verified** (run 52698018974, 13304 items, 786925 offset cases, items 13304 proofs 13347 proof bytes 118932876749 hours 31.4 tools [('7a44990495030627388362d378bba1fd138454e46d84e2a31e8b4ce82686da16', 'bafcc4d6fa18d993ec137bdfd519b8f04ede005c848d02077ad40dd9c304165e')]). Computer proof that R(K_{2,8},K_{2,5}) = 22, waiting for outside review.
+- Added the Hunt 22 desktop app (k28-k25/hunt22-app) that searched for more than 10 hours and stopped at one broken pair.
