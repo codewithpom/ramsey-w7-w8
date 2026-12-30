@@ -42,3 +42,7 @@ No proof certificates were saved, and this case has not been repeated with a sec
 - Cancelled the order 2, 6 fixed points search: the gluing covers it. Finished cases were saved.
 - R(K_{2,8}, K_{2,5}) on 22 points: **no colouring has exactly 12 red lines at every point** (run 52561099318, 20/20 shards). 7319447 simple connected cubic graphs (the known total) and the connected multigraphs were tested; 33 graphs passed the square test and none gives a colouring; 234 disconnected ones, none. Other degree patterns stay open.
 - **Second full check agrees: 205812 of 205812 pairs impossible** with Glucose 4 and separately written code (run 52575128435, no timeouts, slowest 136 s). Computer proof that R(W7,W8) = 20. Still needed: outside review, saved proof files, one more literature search before announcing.
+
+## 30 December 2026
+- Wheels: proof certificate pipeline added (gluing/certs, workflow certs.yml). 920 random pairs verified with cake_lpr; full run started.
+- 22 points: 359 offset patterns cut to 52, and the rest reduced to 13316 neighbourhood graphs (k28-k25/NOTES.md). Sweep prepared, not yet run.

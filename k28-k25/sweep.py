@@ -1,0 +1,19 @@
+"""Test every neighbourhood graph K. python sweep.py SHARD SHARDS OUT LIMIT_SECONDS TOTAL_MINUTES
+Only an explicit False from the solver counts as impossible; anything else is kept as undecided."""
+import sys,json,time,random
+from multiprocessing import Pool
+from nbs import graphs
+from nbt import run
+def job(a):
+    i,l,K,lim,end=a
+    if time.time()>end: return i,l,'not started',0,None
+    r,t,c,m,_=run(K,min(lim,max(1,end-time.time()+60)));return i,l,{True:'FOUND',False:'impossible'}.get(r,'undecided'),round(t,1),m
+if __name__=='__main__':
+    m,n=int(sys.argv[1]),int(sys.argv[2]);G=graphs();O=list(range(len(G)));random.Random(22).shuffle(O);end=time.time()+60*float(sys.argv[5])
+    J=[(i,*G[i],float(sys.argv[4]),end) for i in O[m::n]];D={'shard':m,'shards':n,'all':len(G),'rows':[]}
+    with Pool() as p:
+        for i,l,q,t,M in p.imap_unordered(job,J):
+            D['rows'].append([i,l,q,t]+([[x for x in M if 0<x]] if M else []))
+            if M: print('FOUND',i,l,flush=True)
+            if len(D['rows'])%50==0: json.dump(D,open(sys.argv[3],'w'));print(len(D['rows']),'of',len(J),flush=True)
+    json.dump(D,open(sys.argv[3],'w'))

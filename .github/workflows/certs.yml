@@ -1,0 +1,46 @@
+name: gluing certificates
+on: workflow_dispatch
+env:
+  CADICAL: 601d873c26b9061c6f35a5a39d59a18ed175010e     # github.com/arminbiere/cadical (3.1.1)
+  CAKE: 2f20b1486c7c22d9e78417c6e956004b3f0bf1f2        # github.com/tanyongkiam/cake_lpr
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          get() { git init -q $1; git -C $1 fetch -q --depth 1 https://github.com/$2 $3; git -C $1 checkout -q FETCH_HEAD; test "$(git -C $1 rev-parse HEAD)" = $3; }
+          get cadical arminbiere/cadical $CADICAL
+          get cake tanyongkiam/cake_lpr $CAKE
+          (cd cadical && ./configure && make -j4) && make -C cake cake_lpr
+          mkdir tools && cp cadical/build/cadical cake/cake_lpr tools/ && sha256sum tools/*
+      - uses: actions/upload-artifact@v4
+        with: {name: tools, path: tools}
+  certify:
+    needs: tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: {fail-fast: false, matrix: {s: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {name: tools, path: tools}
+      - run: pip install python-sat==1.9.dev28 && chmod +x tools/*
+      - if: matrix.s == 0
+        run: cd gluing/certs && python test.py ../lists ../../tools/cake_lpr ../../tools/cadical
+      - run: python gluing/certs/verify.py shard gluing/lists tools/cake_lpr ${{ matrix.s }} 20 record${{ matrix.s }}.jsonl.gz tools/cadical keep 4
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'record${{ matrix.s }}', path: 'record*.jsonl.gz'}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'sample${{ matrix.s }}', path: keep, if-no-files-found: ignore}
+  total:
+    needs: certify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'record*', path: records, merge-multiple: true}
+      - run: python gluing/certs/verify.py total gluing/lists records/*.jsonl.gz
