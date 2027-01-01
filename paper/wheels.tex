@@ -1,0 +1,246 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ex}{\mathrm{ex}}
+\newcommand{\repo}{\url{https://github.com/codewithpom/ramsey-w7-w8}}
+\title{A computer proof that $R(W_7,W_8)=20$}
+\author{Padmashree Jha\\\small Muzaffarpur, Bihar, India \quad GitHub: \texttt{codewithpom}}
+\date{30 December 2026\\[4pt]\small Draft. Not independently reviewed.}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Let $W_n$ be the wheel on $n$ vertices: a hub joined to every vertex of a cycle of length $n-1$.
+We describe a computer proof that every red/blue colouring of the edges of $K_{20}$ contains a red $W_7$ or a
+blue $W_8$. With the 19-vertex colouring published by Stevanovi\'c and Stankovi\'c, this gives $R(W_7,W_8)=20$.
+A count of one-coloured triangles reduces the problem to 205\,812 pairs of small graphs, and a SAT solver shows
+that no pair extends to a colouring. Two separately written programs using different solvers agree on every pair.
+A formally verified checker accepted a proof certificate for every pair. Nobody outside the project has reviewed the result.
+\end{abstract}
+
+\noindent\fbox{\parbox{0.97\textwidth}{\textbf{Who did what.} Padmashree Jha started the project, asked for an open problem to work on, set up the
+repository and pushed for a reasoning approach instead of brute force. The mathematical argument, all the code and
+the text of this paper were produced by Claude, an AI model made by Anthropic. Claude is not listed as an author.}}
+
+\section{Introduction}
+
+$R(W_7,W_8)$ is the least $N$ such that every red/blue colouring of the edges of $K_N$ contains a red $W_7$
+(hub plus 6-cycle) or a blue $W_8$ (hub plus 7-cycle). Subgraphs need not be induced.
+Table VIII of the April 2026 revision of Radziszowski's survey \cite{survey} gives $19\le R(W_7,W_8)\le 21$. The upper
+bound is due to Lidick\'y and Pfender \cite{LP}. In December 2026 Stevanovi\'c and Stankovi\'c \cite{SS} published a
+colouring of $K_{19}$ that raises the lower bound to 20, leaving 20 and 21.
+
+\begin{theorem}\label{main}
+Every red/blue colouring of the edges of $K_{20}$ contains a red $W_7$ or a blue $W_8$. Hence $R(W_7,W_8)=20$.
+\end{theorem}
+
+The lower bound is entirely the work of \cite{SS}; we only confirmed their colouring with our own checker.
+The proof of the upper bound does not use the earlier bound of 21.
+
+Building colourings by joining, or \emph{gluing}, the two neighbourhoods of a vertex is a standard method. McKay and
+Radziszowski used it for $R(4,5)=25$ \cite{MR}, and Radziszowski, Stinehour and Tse for $R(W_5,K_5)=27$ \cite{RST}.
+What is specific here is the choice of vertex, which keeps the number of cases small.
+
+\section{A vertex with crowded neighbourhoods}
+
+Suppose the edges of $K_{20}$ are coloured with no red $W_7$ and no blue $W_8$; call this a \emph{good} colouring.
+For a vertex $v$, let $R_v$ and $B_v$ be the sets of its red and blue neighbours, with $r=|R_v|$ and $b=|B_v|=19-r$.
+Let $t(v)$ be the number of red edges inside $R_v$ plus the number of blue edges inside $B_v$.
+
+\begin{lemma}\label{count}
+In any red/blue colouring of $K_{20}$ some vertex $v$ satisfies $t(v)\ge 171-\tfrac32 rb$.
+\end{lemma}
+\begin{proof}
+This is Goodman's count \cite{Goodman}. A triangle that is not one-coloured has exactly two vertices at which its
+two edges differ in colour. Vertex $v$ plays this role in $r_vb_v$ triangles, so the number of one-coloured triangles is
+$T=\binom{20}{3}-\frac12\sum_v r_vb_v=1140-\frac12\sum_v r_vb_v$.
+Now $t(v)$ is the number of one-coloured triangles through $v$, so $\sum_v t(v)=3T$ and
+\[\sum_v\Bigl(t(v)-171+\tfrac32r_vb_v\Bigr)=3420-\tfrac32\sum_v r_vb_v-3420+\tfrac32\sum_v r_vb_v=0 .\]
+Some term is therefore at least $0$.
+\end{proof}
+
+Fix such a vertex $v$ in a good colouring. Then:
+\begin{itemize}\setlength\itemsep{1pt}
+\item the red graph on $R_v$ has no $C_6$ (with $v$ it would be a red $W_7$), and its complement, the blue graph on
+$R_v$, has no $W_8$;
+\item the blue graph on $B_v$ has no $C_7$ (with $v$ it would be a blue $W_8$), and its complement, the red graph on
+$B_v$, has no $W_7$.
+\end{itemize}
+
+\section{Only red degrees 7 to 11 are possible}
+
+Let $\ex(n,C_k)$ be the largest number of edges in an $n$-vertex graph with no cycle of length exactly $k$. By the
+two properties above, $t(v)\le \ex(r,C_6)+\ex(b,C_7)$. For $n<k$ the value is $\binom n2$. The other values needed are
+\begin{center}\begin{tabular}{lcccccc}\toprule
+$n$ & 6 & 7 & 8 & 9 & 10 & 11\\\midrule
+$\ex(n,C_6)$ & 11 & 13 & 16 & 20 & 21 & 23\\
+$\ex(n,C_7)$ & 15 & 16 & 18 & 21 & 25 & $\le 30$\\\bottomrule
+\end{tabular}\end{center}
+The values for $n\le 10$ were checked by listing all graphs with more edges using \texttt{geng} \cite{nauty} and finding a
+forbidden cycle in each. The value $\ex(11,C_6)=23$ comes from the extension method of Section~\ref{lists}. For larger
+$n$ we use only
+\begin{equation}\label{avg}
+\ex(n,C_k)\le\Bigl\lfloor \frac{n\,\ex(n-1,C_k)}{n-2}\Bigr\rfloor .
+\end{equation}
+To see this, delete each vertex of an $n$-vertex graph with $e$ edges in turn. Each edge survives $n-2$ times, so
+$(n-2)e\le n\,\ex(n-1,C_k)$. Table~\ref{deg} gives the resulting bound for every $r$.
+
+\begin{table}[ht]\centering\small
+\caption{Upper bound for $t(v)$ against the value required by Lemma~\ref{count}. The bounds on $\ex(r,C_6)$ for
+$r\ge12$ and on $\ex(b,C_7)$ for $b\ge11$ come from \eqref{avg}. Only $r=7,\dots,11$ survive.}\label{deg}
+\begin{tabular}{rrrrrrc@{\qquad}rrrrrrc}\toprule
+$r$&$b$&$C_6$&$C_7$&sum&need&&$r$&$b$&$C_6$&$C_7$&sum&need&\\\midrule
+0&19&0&90&90&171&no&    10&9&21&21&42&36&\textbf{yes}\\
+1&18&0&81&81&144&no&    11&8&23&18&41&39&\textbf{yes}\\
+2&17&1&72&73&120&no&    12&7&27&16&43&45&no\\
+3&16&3&64&67&99&no&     13&6&31&15&46&54&no\\
+4&15&6&56&62&81&no&     14&5&36&10&46&66&no\\
+5&14&10&49&59&66&no&    15&4&41&6&47&81&no\\
+6&13&11&42&53&54&no&    16&3&46&3&49&99&no\\
+7&12&13&36&49&45&\textbf{yes}& 17&2&52&1&53&120&no\\
+8&11&16&30&46&39&\textbf{yes}& 18&1&58&0&58&144&no\\
+9&10&20&25&45&36&\textbf{yes}& 19&0&64&0&64&171&no\\\bottomrule
+\end{tabular}\end{table}
+
+The case $r=6$ fails by a single edge, so it depends on the exact values $\ex(6,C_6)=11$ and $\ex(10,C_7)=25$; the
+latter gives $30$, $36$ and $42$ for $n=11,12,13$ through \eqref{avg}.
+
+\section{Listing the neighbourhoods}\label{lists}
+
+For $7\le r\le 11$ write $q=171-\frac32rb$. Since $t(v)\ge q$, the red graph on $R_v$ has at least $q-\ex(b,C_7)$ edges,
+and the blue graph on $B_v$ has at least $q-\ex(r,C_6)$ edges. We therefore need, up to isomorphism,
+\begin{itemize}\setlength\itemsep{1pt}
+\item list $\mathcal R_r$: graphs on $r$ vertices with no $C_6$, with no $W_8$ in the complement, and at least $q-\ex(b,C_7)$ edges;
+\item list $\mathcal B_b$: graphs on $b$ vertices with no $C_7$, with no $W_7$ in the complement, and at least $q-\ex(r,C_6)$ edges.
+\end{itemize}
+
+\paragraph{Method.} The lists of cycle-free graphs are built one vertex at a time. An $n$-vertex graph with $e$ edges
+has a vertex of degree at most $\lfloor 2e/n\rfloor$, and deleting it leaves at least $e-\lfloor2e/n\rfloor$ edges. If we
+want all graphs on $n$ vertices with at least $m_n$ edges, it is enough to start from all graphs on $n-1$ vertices with at
+least $m_{n-1}=\min_{e\ge m_n}(e-\lfloor 2e/n\rfloor)$ edges and to add a vertex of degree at most $\lfloor2e/n\rfloor$ in
+every possible way. Deleting a vertex creates no cycle, so nothing is missed. Isomorphic copies are removed with nauty
+\cite{nauty}. The complement condition is tested only at the end.
+
+\begin{table}[ht]\centering\small
+\caption{The lists and the number of pairs with enough edges in total.}\label{pairs}
+\begin{tabular}{rrrrrrrr}\toprule
+$r$&$b$&$q$&min.\ edges in $\mathcal R_r$&$|\mathcal R_r|$&min.\ edges in $\mathcal B_b$&$|\mathcal B_b|$&pairs with sum $\ge q$\\\midrule
+7&12&45&9&168&32&13&345\\
+8&11&39&9&1092&23&738&24\,921\\
+9&10&36&11&1940&16&1349&133\,177\\
+10&9&36&15&772&15&1041&47\,010\\
+11&8&39&21&72&16&34&359\\\midrule
+\multicolumn{7}{r}{total}&205\,812\\\bottomrule
+\end{tabular}\end{table}
+
+\paragraph{Checks.} The lists for $7\le r\le10$ and $8\le b\le10$ were recounted directly from \texttt{geng} output with
+separate code. The lists for $r=11$ and $b=11,12$ were recounted by a second extension program that starts from
+\texttt{geng}'s 10-vertex graphs. All counts agree. While preparing this paper we ran both routes again; the first
+reproduced the ten files exactly, and the second gave the same counts.
+
+\section{Gluing}
+
+Take $G\in\mathcal R_r$ and $H\in\mathcal B_b$ with $|E(G)|+|E(H)|\ge q$. Vertex $v$, the colours on $R_v$ (red is $G$)
+and the colours on $B_v$ (blue is $H$) are now fixed. Only the $rb$ edges between $R_v$ and $B_v$ are open. Each becomes
+a Boolean variable. A possible red $W_7$ or blue $W_8$ forbids one combination of values, which is one clause.
+
+The clauses are added only when needed. The solver proposes values; the program looks for forbidden wheels in the full
+20-vertex colouring and adds a clause for each one found; then it repeats. Every clause comes from an actual wheel, so
+every good colouring satisfies all clauses. If the solver reports that the clauses contradict each other, the pair cannot be
+completed. A pair counts as impossible only after such an explicit answer; a timeout or error does not count.
+
+\paragraph{Interchangeable vertices.} Call two vertices $x,y$ of $G$ \emph{twins} if they have the same neighbours in $G$
+apart from each other. Swapping twins is an automorphism of $G$. Being twins is an equivalence relation, so all
+permutations inside the twin classes of $G$ are automorphisms. The same holds for $H$. Write the open edges as a 0/1
+matrix $M$ with rows indexed by $R_v$ and columns by $B_v$. The programs require that, inside each twin class of $G$, the
+rows are in lexicographic order, and inside each twin class of $H$, so are the columns. Imposing both at once needs a
+justification; for full row and column symmetry it is known from \cite{FFH}.
+
+\begin{lemma}\label{lex}
+If the pair $(G,H)$ has a good completion, it has one in which the rows in each twin class of $G$ and the columns in each
+twin class of $H$ are in nondecreasing lexicographic order.
+\end{lemma}
+\begin{proof}
+Permuting rows inside twin classes of $G$ and columns inside twin classes of $H$ is an automorphism of the fixed part of
+the colouring, so it turns good completions into good completions. Among all matrices obtained in this way from a given
+good completion, let $M$ be the one that is smallest when its entries are read row by row, left to right and top to bottom.
+
+Suppose twin rows $i<i'$ have row $i$ greater than row $i'$. Swapping them leaves all rows above $i$ unchanged and makes
+row $i$ smaller, a contradiction. Suppose twin columns $j<j'$ have column $j$ greater than column $j'$, and let $i$ be the
+first row where they differ. Then $M_{ij}=1$ and $M_{ij'}=0$. Swapping the columns leaves the rows above $i$ unchanged. In
+row $i$ the first entry that changes is the one in column $j$, and it goes from 1 to 0. The matrix becomes smaller, again a
+contradiction. So one matrix $M$ satisfies both conditions.
+\end{proof}
+
+The second program uses nonincreasing order and the opposite meaning of 0 and 1. The same proof applies with ``largest''
+in place of ``smallest''. In both programs each comparison is written with extra variables meaning ``equal so far''. These
+can always be given suitable values when the order holds, so they remove no ordered solution.
+
+\section{Results}
+
+\begin{center}\small\begin{tabular}{lll}\toprule
+& first program & second program\\\midrule
+file & \texttt{gluing/glue.py}, \texttt{run.py} & \texttt{gluing/second.py}\\
+solver (through PySAT \cite{pysat}) & CaDiCaL 1.5.3 \cite{cadical} & Glucose 4 \cite{glucose}\\
+pairs impossible & 205\,812 of 205\,812 & 205\,812 of 205\,812\\
+timeouts or errors & 0 & 0\\
+slowest pair & 188 s & 136 s\\
+GitHub Actions run & 52570644823 & 52575128435\\\bottomrule
+\end{tabular}\end{center}
+
+Every pair is impossible for $r=7,\dots,11$, and Table~\ref{deg} excludes every other $r$. So no good colouring of
+$K_{20}$ exists, which with \cite{SS} proves Theorem~\ref{main}, provided the computations are correct.
+
+\paragraph{Tests on a case with a solution.} Both programs were given the two neighbourhoods of each vertex of a good
+19-vertex colouring. Each program found a completion for all 19 vertices, with the ordering rules switched on.
+While preparing this paper we repeated this test, and also re-solved a small part of the pairs on another machine: all 704
+pairs with $r=7$ or $11$ and a 1-in-400 sample of all pairs (515 pairs) with the first program, and a different 1-in-400 sample
+(515 pairs) with the second. All were impossible again. The full runs were not repeated.
+
+\paragraph{Proof certificates.} In a further run (GitHub Actions run 52659755297) CaDiCaL wrote an LRAT proof for every pair. A separate program, sharing no code with the two gluing programs, rebuilt every clause from its wheel or its pair of twins, and the formally verified checker \texttt{cake\_lpr}\footnote{\url{https://github.com/tanyongkiam/cake_lpr}} accepted all 205\,812 proofs.
+
+\section{What has not been checked}
+
+\begin{itemize}\setlength\itemsep{1pt}
+\item Nobody outside the project has reviewed the argument or the code.
+\item The certificates cover the solver's answer for each pair. They do not cover the counting argument, Lemma~3 or the completeness of the graph lists. The 54~GB of proofs were deleted after checking; their sizes and SHA-256 hashes are in the repository, and the programs there can produce them again.
+\item The two gluing programs were written separately, with different solvers, wheel finders and ordering rules, but by the
+same AI model. They read the same graph lists and use the same Python interface to the solvers. A shared
+misunderstanding is possible.
+\item The lists were recounted by separate code, but both routes use the nauty package.
+\item We searched arXiv, Zenodo and the web on 30 December 2026 and found no earlier proof that $R(W_7,W_8)=20$. That does
+not show that none exists.
+\end{itemize}
+
+\paragraph{Code and data.} The programs, graph lists, result files and log are at \repo. The commit with the
+results of both runs is \texttt{ef30740}. The commands \texttt{python run.py SHARD SHARDS OUT} and
+\texttt{python second.py SHARD SHARDS OUT}, run in \texttt{gluing/}, repeat the computation.
+
+\begin{thebibliography}{99}\small\setlength\itemsep{1pt}
+\bibitem{glucose} G. Audemard and L. Simon, Predicting learnt clauses quality in modern SAT solvers, \emph{Proc.\ IJCAI
+2009}, 399--403.
+\bibitem{cadical} A. Biere, K. Fazekas, M. Fleury and M. Heisinger, CaDiCaL, Kissat, Paracooba, Plingeling and Treengeling
+entering the SAT Competition 2020, \emph{Proc.\ of SAT Competition 2020}, Univ.\ of Helsinki, 2020, 51--53.
+\bibitem{FFH} P. Flener, A. M. Frisch, B. Hnich, Z. Kiziltan, I. Miguel, J. Pearson and T. Walsh, Breaking row and column
+symmetries in matrix models, \emph{CP 2002}, Lecture Notes in Computer Science, Springer, 2002, 462--477.
+\bibitem{Goodman} A. W. Goodman, On sets of acquaintances and strangers at any party, \emph{Amer.\ Math.\ Monthly} 66 (1959),
+778--783.
+\bibitem{pysat} A. Ignatiev, A. Morgado and J. Marques-Silva, PySAT: a Python toolkit for prototyping with SAT oracles,
+\emph{SAT 2018}, Lecture Notes in Computer Science, Springer, 2018, 428--437.
+\bibitem{LP} B. Lidick\'y and F. Pfender, Semidefinite programming and Ramsey numbers, \emph{SIAM J. Discrete Math.} 35
+(2021), 2328--2344.
+\bibitem{nauty} B. D. McKay and A. Piperno, Practical graph isomorphism, II, \emph{J. Symbolic Comput.} 60 (2014), 94--112.
+\bibitem{MR} B. D. McKay and S. P. Radziszowski, $R(4,5)=25$, \emph{J. Graph Theory} 19 (1995), 309--322.
+\bibitem{survey} S. P. Radziszowski, Small Ramsey numbers, \emph{Electron.\ J. Combin.}, Dynamic Survey DS1, revision \#18,
+24 April 2026, \url{https://doi.org/10.37236/21}.
+\bibitem{RST} S. P. Radziszowski, J. Stinehour and K.-K. Tse, Computation of the Ramsey number $R(W_5,K_5)$, \emph{Bull.\
+Inst.\ Combin.\ Appl.} 47 (2006), 53--57.
+\bibitem{SS} D. Stevanovi\'c and I. Stankovi\'c, Witness colourings for small Ramsey numbers: three new lower bounds and 25
+rediscovered ones, version 3, Zenodo, 26 December 2026, \url{https://doi.org/10.5281/zenodo.25663227}.
+\end{thebibliography}
+\end{document}

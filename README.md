@@ -119,6 +119,10 @@ An empty last field means the whole case is finished.
 formally verified checker. It is also waiting for outside review.
 The desktop app that searched for a 22-point colouring first is in [`k28-k25/hunt22-app/`](k28-k25/hunt22-app/README.md).
 
+## Papers
+
+Drafts, not peer reviewed: [`paper/wheels.pdf`](paper/wheels.pdf) (R(W7, W8) = 20).
+
 ## Credits
 
 Built by [codewithpom](https://github.com/codewithpom) with Claude, Anthropic's AI model, which wrote the code
