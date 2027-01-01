@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\red}{\mathrm{red}}
+\newcommand{\repo}{\url{https://github.com/codewithpom/ramsey-w7-w8}}
+\title{A computer proof that $R(K_{2,8},K_{2,5})=22$}
+\author{Padmashree Jha\\\small Muzaffarpur, Bihar, India \quad GitHub: \texttt{codewithpom}}
+\date{1 January 2027\\[4pt]\small Draft. Not independently reviewed.}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent We describe a computer proof that every red/blue colouring of the edges of $K_{22}$ contains a red $K_{2,8}$ or a blue
+$K_{2,5}$. Since $K_{21}$ has a colouring with neither, $R(K_{2,8},K_{2,5})=22$; the value was listed as 22 or 23. A count of
+common neighbours leaves very little freedom: at a vertex of red degree 12 the slack in all its pairs adds up to exactly 3. This restricts the
+red degrees to 52 patterns and the blue neighbourhood of some vertex to 13\,277 graphs. A SAT solver shows that none of these extends to a colouring. A
+formally verified checker accepted a proof certificate for every case. Nobody outside the project has reviewed the result.
+\end{abstract}
+
+\noindent\fbox{\parbox{0.97\textwidth}{\textbf{Who did what.} Padmashree Jha started the project, asked for open problems to work on, set up the
+repository, ran a heuristic search for a colouring on his own computer, and pushed for a reasoning approach instead of brute force. The mathematical argument, all the code and
+the text of this paper were produced by Claude, an AI model made by Anthropic. Claude is not listed as an author.}}
+
+\section{Introduction}
+$R(K_{2,8},K_{2,5})$ is the least $N$ such that every red/blue colouring of the edges of $K_N$ contains a red $K_{2,8}$ or a blue $K_{2,5}$.
+Equivalently, some two vertices have at least 8 common red neighbours or at least 5 common blue neighbours. Radziszowski's survey \cite{survey} lists
+the value as 22 to 23, based on work of Lortz and Mengersen; see also \cite{LM}.
+
+\begin{theorem}\label{main}
+Every red/blue colouring of the edges of $K_{22}$ contains a red $K_{2,8}$ or a blue $K_{2,5}$. Hence $R(K_{2,8},K_{2,5})=22$.
+\end{theorem}
+
+The lower bound was known. For completeness the repository has a colouring of $K_{21}$ with neither graph
+(\texttt{k28-k25/witness21.txt}), which can be checked directly. The rest of the paper concerns $K_{22}$.
+
+\section{The slack of a colouring}
+Call a colouring of $K_{22}$ \emph{valid} if every pair of vertices has at most 7 common red and at most 4 common blue neighbours.
+Let vertex $u$ have red degree $12+x_u$, so blue degree $9-x_u$; call $x_u$ its \emph{offset}. Let $c_{uv}$ be the number of common red neighbours of
+$u$ and $v$, and let $[uv]$ be 1 if $uv$ is red and 0 if it is blue. Counting the other 20 vertices, $u$ and $v$ have
+$c_{uv}-4-x_u-x_v+2[uv]$ common blue neighbours. Define the \emph{slack}
+\[ g_{uv}=\begin{cases}6+x_u+x_v-c_{uv}&uv\text{ red},\\ 7-c_{uv}&uv\text{ blue.}\end{cases}\]
+
+\begin{lemma}\label{slack}
+In any colouring of $K_{22}$, $\sum_{v\ne u}g_{uv}=3+x_u^2$ for every $u$. The colouring is valid if and only if
+$g_{uv}\ge\max(0,x_u+x_v-1)$ for red $uv$ and $g_{uv}\ge\max(0,-1-x_u-x_v)$ for blue $uv$.
+\end{lemma}
+\begin{proof}
+$\sum_v c_{uv}$ counts red paths of length 2 starting at $u$, so it equals $\sum_w(11+x_w)$ over the red neighbours $w$ of $u$. Hence
+\[\sum_{v\ne u} g_{uv}=\sum_{w}\bigl(6+x_u+x_w-11-x_w\bigr)+7(9-x_u)=(12+x_u)(x_u-5)+7(9-x_u)=3+x_u^2 .\]
+If $uv$ is red, the conditions $c_{uv}\le7$ and $c_{uv}-2-x_u-x_v\le4$ become $g_{uv}\ge x_u+x_v-1$ and $g_{uv}\ge0$. If $uv$ is blue, $c_{uv}\le7$ and
+$c_{uv}-4-x_u-x_v\le4$ become $g_{uv}\ge0$ and $g_{uv}\ge-1-x_u-x_v$.
+\end{proof}
+
+\section{The possible offsets}
+Let a valid colouring be given, with largest offset $a$ and smallest offset $-b$.
+
+\begin{lemma}\label{range} $a^2+a+b^2-5b\le27$. Hence $a\le5$ and $b\le8$. \end{lemma}
+\begin{proof}
+A vertex of offset $a$ has $12+a$ red neighbours $w$, and $\sum_w(a+x_w-1)\le3+a^2$ by Lemma~\ref{slack}, so $\sum_wx_w\le15-11a$. This bounds the sum $S$ of the
+$12+a$ smallest offsets. A vertex of offset $-b$ has $9+b$ blue neighbours $w$, and $\sum_w(b-1-x_w)\le3+b^2$ gives $\sum_wx_w\ge8b-12$, which bounds the sum
+$T$ of the $9+b$ largest offsets. If all offsets are equal to some $x$, Lemma~\ref{slack} gives $(12+x)(2x-1)\le 3+x^2$ and $(9-x)(-1-2x)\le3+x^2$, which leaves only $x=0$.
+Otherwise $a+b\ge1$, the two groups share $a+b-1$ vertices, and the remaining $10-a$ and $13-b$ vertices
+give $T-S\le a(10-a)+b(13-b)$. With $T-S\ge11a+8b-27$ the inequality follows. Since $b^2-5b\ge-6$ and $a^2+a\ge0$ for integers, $a\le5$ and $b\le8$.
+\end{proof}
+
+The multiset of offsets has an even sum. Three necessary conditions are then tested by computer.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \emph{Each vertex alone.} For each offset in the multiset, choose the red neighbours that need the least total slack in Lemma~\ref{slack}; this must be at most
+$3+x^2$. Of 703\,481\,451 multisets, 15\,755 remain.
+\item \emph{Numbers of red edges.} Group the vertices by offset. There must be integers for the numbers of red edges inside and between groups that fit the red degrees and
+keep the forced slack of each group within its total. This leaves 359.
+\item \emph{Red paths of length 2.} For groups $i,j$, let $d_j(w)$ be the number of red neighbours of $w$ in group $j$. Then $\sum_wd_i(w)d_j(w)$, or
+$\sum_wd_i(w)(d_i(w)-1)$ when $i=j$, equals the sum of $c_{uv}$ over ordered pairs with $u$ in $i$ and $v$ in $j$, which Lemma~\ref{slack} expresses by red edges and slack. In addition, the red slack at $u$ has
+the same parity as $x_u+\sum_wx_w$ over its red neighbours $w$, because the number of red edges among those neighbours is a whole number. Writing this as an integer linear
+system in the numbers of vertices of each type $(d_1,d_2,\dots)$ leaves \textbf{52} multisets.
+\end{enumerate}
+Steps 2 and 3 were decided with exact integer arithmetic (OR-Tools CP-SAT). In all 52 multisets the offsets lie between $-2$ and 1, at most 7 are equal to 1, at
+most 10 are negative, at most one is $-2$, and \textbf{some offset is 0}. Only these facts and the list itself are used below.
+
+\section{The neighbourhood of a vertex of offset 0}
+Let $z$ have offset 0. It has 9 blue neighbours; let $K$ be the blue graph on them, and $d_u$ the degree of $u$ in $K$.
+Then $d_u$ is the number of common blue neighbours of $u$ and $z$, so $g_{uz}=3-d_u-x_u$. By Lemma~\ref{slack},
+\[ d_u\le4,\qquad s_u:=3-d_u-x_u\ge0,\qquad \sum_us_u\le3 .\]
+Two vertices of $K$ have at most 3 common neighbours in $K$, as $z$ is one more. Up to isomorphism \textbf{13\,277} graphs $K$ have a suitable choice of offsets. With all
+choices of offsets, up to symmetries of $K$, there are 786\,925 cases.
+
+For each case the unknowns are the colours of the 108 edges between the blue and red neighbours of $z$ and the 66 edges among the red neighbours, and the offsets
+of the 12 red neighbours. The clauses state the limits 7 and 4 for all pairs, the red degrees, and the limits on the offsets found above. The 12 red neighbours are
+interchangeable, so they may be named in the order of their colour words towards the 9 blue neighbours.
+
+\paragraph{The last two cases.} Two cases were too slow when treated alone: $P$, where the offsets of the blue neighbours are eight times 0 and once $-1$, and $Q$, where they are four
+times 0, twice 1 and three times $-1$. Suppose all other cases are impossible. Then in a valid colouring \emph{every} vertex of offset 0, not only $z$, sees $P$ or $Q$. In
+both, $s_u=0$ for every $u$, so a vertex of offset 0 and each of its blue neighbours $u$ have exactly $3-x_u$ common blue neighbours. Adding these conditions for all vertices of
+offset 0 makes $P$ impossible. Then every vertex of offset 0 sees $Q$. With that condition, $Q$ is impossible for each of the 26 multisets of offsets (out of 52) that
+contain at least two 1s and three $-1$s; the others cannot contain $Q$.
+
+\section{Results}
+\begin{center}\small\begin{tabular}{lll}\toprule
+& first pass & second pass, with certificates\\\midrule
+files in \texttt{k28-k25/} & \texttt{second22.py}, \texttt{last22.py} & \texttt{certs/}\\
+solver & Glucose 4.2; CaDiCaL 1.5.3 for one part of $Q$ & CaDiCaL\\
+cases impossible & 786\,925 of 786\,925 & 786\,925 of 786\,925\\
+checked proofs & none & 13\,347, about 119 GB\\
+GitHub Actions run & 52670683527 and a local run for $P$, $Q$ & 52698018974\\\bottomrule
+\end{tabular}\end{center}
+In the first pass the multisets for $Q$ were first reduced from 52 to 4 by another count; the second pass does not use that count. In the second pass one formula covers all
+offset choices of a graph $K$. A separate program without shared code rebuilds every formula, requires it to be identical, and passes its own copy and the LRAT proof to the formally verified checker
+\texttt{cake\_lpr}\footnote{\url{https://github.com/tanyongkiam/cake_lpr}}. It accepted all proofs. A timeout or error never counts as impossible.
+
+So no valid colouring of $K_{22}$ exists, which proves Theorem~\ref{main}, provided the computations are correct.
+
+\paragraph{Tests.} A heuristic search on a home computer ran for more than 10 hours and found a colouring of $K_{22}$ in which exactly one pair breaks a limit (5 common blue neighbours). With the blue limit
+raised from 4 to 5, the formulas accept this colouring seen from each of its 20 vertices of red degree 12; with the true limit they reject it. With the raised limit the method also finds complete colourings by itself:
+59 of 59 attempts in one test. A further program with its own encoding, also by Claude, repeated the three steps of Section 3 with the same results and found 2116 randomly chosen cases impossible.
+
+\section{What has not been checked}
+\begin{itemize}\setlength\itemsep{1pt}
+\item Nobody outside the project has reviewed the argument or the code.
+\item The certificates start from the facts about offsets at the end of Section 3. They do not cover the steps from 703\,481\,451 to 52 multisets, which were only repeated with separate code.
+\item The certificates do not cover the written argument, such as the naming of the red neighbours and the treatment of $P$ and $Q$, nor the program that rebuilds the formulas.
+\item All programs were written by the same AI model, so a shared misunderstanding is possible.
+\item The proofs were deleted after checking. Their sizes and SHA-256 hashes are in the repository, and the programs there can produce them again.
+\item We searched the web, including arXiv and Zenodo, on 30 December 2026 and found no earlier proof of this value. That does not show that none exists.
+\end{itemize}
+
+\paragraph{Code and data.} Everything is at \repo, in the folder \texttt{k28-k25}. The commit with the results of both passes is \texttt{a3a04f1}.
+
+\begin{thebibliography}{9}\small\setlength\itemsep{1pt}
+\bibitem{glucose} G. Audemard and L. Simon, Predicting learnt clauses quality in modern SAT solvers, \emph{Proc.\ IJCAI 2009}, 399--403.
+\bibitem{cadical} A. Biere, K. Fazekas, M. Fleury and M. Heisinger, CaDiCaL, Kissat, Paracooba, Plingeling and Treengeling entering the SAT Competition 2020, \emph{Proc.\ of SAT Competition 2020}, Univ.\ of Helsinki, 2020, 51--53.
+\bibitem{pysat} A. Ignatiev, A. Morgado and J. Marques-Silva, PySAT: a Python toolkit for prototyping with SAT oracles, \emph{SAT 2018}, Lecture Notes in Computer Science, Springer, 2018, 428--437.
+\bibitem{LM} R. Lortz and I. Mengersen, Off-diagonal and asymptotic results on the Ramsey number $r(K_{2,m},K_{2,n})$, \emph{J. Graph Theory} 43 (2003), 252--268.
+\bibitem{nauty} B. D. McKay and A. Piperno, Practical graph isomorphism, II, \emph{J. Symbolic Comput.} 60 (2014), 94--112.
+\bibitem{survey} S. P. Radziszowski, Small Ramsey numbers, \emph{Electron.\ J. Combin.}, Dynamic Survey DS1, revision \#18, 24 April 2026, \url{https://doi.org/10.37236/21}.
+\end{thebibliography}
+\noindent\small The solvers \cite{glucose,cadical} were used through PySAT \cite{pysat} in the first pass, and the first list of graphs was made with nauty \cite{nauty}.
+\end{document}

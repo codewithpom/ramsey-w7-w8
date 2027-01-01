@@ -121,7 +121,10 @@ The desktop app that searched for a 22-point colouring first is in [`k28-k25/hun
 
 ## Papers
 
-Drafts, not peer reviewed: [`paper/wheels.pdf`](paper/wheels.pdf) (R(W7, W8) = 20).
+Drafts, not peer reviewed. Each says who did what and what has not been checked.
+
+- [`paper/wheels.pdf`](paper/wheels.pdf): a computer proof that R(W7, W8) = 20
+- [`paper/k28-k25.pdf`](paper/k28-k25.pdf): a computer proof that R(K_{2,8}, K_{2,5}) = 22
 
 ## Credits
 

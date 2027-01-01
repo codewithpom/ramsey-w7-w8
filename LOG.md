@@ -58,3 +58,4 @@ No proof certificates were saved, and this case has not been repeated with a sec
 
 ## 1 January 2027
 - Added the draft wheel paper (paper/). The keeper of the Small Ramsey Numbers survey, asked by email, was not aware of an earlier proof. He did not review ours.
+- Added the draft paper on R(K_{2,8},K_{2,5}) = 22 and a valid 21-point colouring (k28-k25/witness21.txt), so the lower bound can be checked here too.
